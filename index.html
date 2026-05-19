@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI角色扮演沉浸空间</title>
+    <!-- 引入现代字体、图标和 Tailwind CSS 框架 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Markdown 渲染和打字机效果依赖 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; background-color: #0f0f1a; overflow: hidden; }
+        /* 霓虹灯呼吸动画 */
+        @keyframes neon-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .neon-text { animation: neon-pulse 2s infinite ease-in-out; }
+        /* 毛玻璃效果 */
+        .glassmorphism { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        /* 动态网格背景 */
+        .grid-bg { background-image: linear-gradient(rgba(56, 189, 248, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px); background-size: 40px 40px; }
+        /* 自定义滚动条 */
+        #chat-box::-webkit-scrollbar { width: 6px; }
+        #chat-box::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.5); border-radius: 3px; }
+        /* 打字机光标 */
+        .typing-cursor::after { content: '▍'; animation: cursor-blink 1s infinite; color: #38bdf8; }
+        @keyframes cursor-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    </style>
+</head>
+<body class="text-white flex items-center justify-center min-h-screen p-4 relative">
+
+    <!-- 动态网格背景层 -->
+    <div class="absolute inset-0 grid-bg opacity-50"></div>
+    <!-- 霓虹蓝紫渐变光晕装饰 -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[60vh] bg-gradient-to-r from-blue-600 to-purple-600 rounded-full filter blur-[150px] opacity-20 animate-pulse"></div>
+
+    <div class="relative z-10 w-full max-w-4xl mx-auto">
+        
+        <!-- 登录卡片 -->
+        <div id="login-container" class="glassmorphism w-full max-w-md mx-auto p-8 rounded-3xl shadow-2xl shadow-blue-900/20 transition-all duration-500">
+            <div class="text-center mb-8">
+                <i class="fas fa-robot text-5xl text-blue-400 mb-4 neon-text"></i>
+                <h2 class="text-3xl font-bold tracking-wide">欢迎来到 <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">AI沉浸空间</span></h2>
+                <p class="text-gray-400 mt-2">输入您的专属卡密，唤醒您的专属AI角色</p>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label class="text-sm font-medium text-gray-300 mb-2 block"><i class="fas fa-key mr-2 text-blue-400"></i>卡密验证</label>
+                    <input type="text" id="access-key" placeholder="例如：月卡-xxxxxx" class="w-full bg-black/30 border border-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-900 text-white px-4 py-3 rounded-xl outline-none transition">
+                </div>
+                <button onclick="verifyKey()" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-3 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg shadow-blue-900/30 flex items-center justify-center space-x-2">
+                    <i class="fas fa-door-open"></i><span>解锁空间</span>
+                </button>
+                <p id="error-msg" class="text-red-400 text-sm text-center hidden py-2 bg-red-900/20 rounded-lg border border-red-500/30"><i class="fas fa-exclamation-circle mr-2"></i><span></span></p>
+            </div>
+        </div>
+
+        <!-- 聊天主界面 (默认隐藏) -->
+        <div id="chat-container" class="hidden glassmorphism rounded-3xl shadow-2xl shadow-blue-900/20 w-full h-[85vh] flex flex-col overflow-hidden">
+            <!-- 顶部导航栏 -->
+            <div class="flex items-center justify-between p-4 border-b border-gray-800 bg-black/20">
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <img id="ai-avatar" src="" alt="Avatar" class="w-12 h-12 rounded-full object-cover border-2 border-blue-500 p-0.5">
+                        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-gray-900"></div>
+                    </div>
+                    <div>
+                        <h3 id="ai-name" class="text-lg font-bold"></h3>
+                        <p id="ai-status" class="text-xs text-green-400 flex items-center"><i class="fas fa-circle text-[8px] mr-1.5"></i>在线，等待你的消息...</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="text-gray-500 hover:text-red-400 transition text-lg" title="退出登录">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+
+            <!-- 聊天记录区域 -->
+            <div id="chat-box" class="flex-1 p-6 overflow-y-auto space-y-6 bg-transparent">
+                <!-- 消息将在这里动态插入 -->
+            </div>
+
+            <!-- 底部输入区域 -->
+            <div class="p-4 border-t border-gray-800 bg-black/20">
+                <div class="flex items-center space-x-4">
+                    <input type="text" id="user-input" placeholder="输入消息，与AI开启对话..." class="flex-1 bg-gray-900/50 border border-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-900 text-white px-5 py-3 rounded-xl outline-none transition disabled:opacity-50" disabled>
+                    <button onclick="sendMessage()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold w-14 h-14 rounded-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center shadow-lg shadow-blue-900/30 disabled:opacity-50" disabled>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const VERCEL_API_BASE = '/api'; 
+        let currentKey = '';
+        let isGenerating = false; // 防抖：防止重复发送
+
+        // 页面加载时检查是否有保存的卡密
+        window.onload = () => {
+            const savedKey = localStorage.getItem('ai_access_key');
+            if (savedKey) {
+                document.getElementById('access-key').value = savedKey;
+                verifyKey(); 
+            }
+        };
+
+        async function verifyKey() {
+            const key = document.getElementById('access-key').value.trim();
+            if (!key) return showError('请输入卡密');
+            
+            toggleLoading(true);
+            try {
+                const res = await fetch(`${VERCEL_API_BASE}/generate?action=verify&key=${encodeURIComponent(key)}`);
+                const data = await res.json();
+                if (data.valid) {
+                    currentKey = key;
+                    localStorage.setItem('ai_access_key', key);
+                    loadChatUI(data.config);
+                    hideError();
+                } else {
+                    showError(data.message || '卡密无效或已过期');
+                }
+            } catch (err) {
+                showError('网络错误，无法连接服务器');
+            } finally {
+                toggleLoading(false);
+            }
+        }
+
+        function loadChatUI(config) {
+            document.getElementById('login-container').classList.add('hidden');
+            document.getElementById('chat-container').classList.remove('hidden');
+            document.getElementById('ai-avatar').src = config.avatar;
+            document.getElementById('ai-name').textContent = config.name;
+            window.aiConfig = config;
+            
+            // 启用输入框和按钮
+            document.getElementById('user-input').disabled = false;
+            document.querySelector('#chat-container button[onclick="sendMessage()"]').disabled = false;
+            
+            // 清空旧聊天记录并添加初始问候
+            const chatBox = document.getElementById('chat-box');
+            chatBox.innerHTML = '';
+            appendMessage(`你好！我是${config.name}，有什么想和我聊的吗？`, 'ai');
+        }
+
+        function logout() {
+            localStorage.removeItem('ai_access_key');
+            location.reload(); 
+        }
+
+        async function sendMessage() {
+            if (isGenerating) return; // 如果正在生成，则阻止再次发送
+            
+            const inputEl = document.getElementById('user-input');
+            const message = inputEl.value.trim();
+            if (!message) return;
+            
+            appendMessage(message, 'user');
+            inputEl.value = '';
+            
+            isGenerating = true;
+            const loadingId = appendMessage('<span class="typing-cursor"></span>', 'ai'); // 显示打字机光标
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 60000); 
+
+                const res = await fetch(`${VERCEL_API_BASE}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        key: currentKey,
+                        message: message,
+                        config: window.aiConfig
+                    }),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                
+                if (!res.ok) throw new Error(`服务器响应异常: ${res.status}`);
+                const data = await res.json();
+                updateMessage(loadingId, data.reply || '抱歉，我好像走神了...');
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    updateMessage(loadingId, '请求超时了，AI可能有点忙，请稍后再试。');
+                } else {
+                    updateMessage(loadingId, '网络开小差了，请重试。');
+                }
+            } finally {
+                isGenerating = false;
+            }
+        }
+
+        // 回车发送
+        document.getElementById('user-input').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') sendMessage();
+        });
+
+        function appendMessage(text, sender) {
+            const chatBox = document.getElementById('chat-box');
+            const id = 'msg-' + Date.now();
+            const wrapper = document.createElement('div');
+            wrapper.id = id;
+            wrapper.className = `flex items-start space-x-3 ${sender === 'user' ? 'justify-end' : ''}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = `max-w-xs md:max-w-md lg:max-w-lg px-5 py-3 rounded-2xl shadow-md ${sender === 'user' ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-gray-800 text-gray-200 rounded-tl-none markdown-body'}`;
+            contentDiv.style.fontSize = '15px';
+            contentDiv.innerHTML = sender === 'ai' ? text : escapeHtml(text);
+            
+            wrapper.appendChild(contentDiv);
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return id;
+        }
+        
+        function updateMessage(id, newText) {
+            const el = document.getElementById(id).querySelector('div > div');
+            el.innerHTML = marked.parse(newText);
+            el.classList.remove('rounded-tl-none'); // 移除多余的样式
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function toggleLoading(isLoading) {
+            const btn = document.querySelector('#login-container button');
+            const input = document.getElementById('access-key');
+            if (isLoading) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>验证中...';
+                input.disabled = true;
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-door-open"></i><span>解锁空间</span>';
+                input.disabled = false;
+            }
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('error-msg');
+            el.querySelector('span').textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('error-msg').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

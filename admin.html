@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理系统 | AI沉浸空间</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; background-color: #0f0f1a; }
+        .glassmorphism { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .grid-bg { background-image: linear-gradient(rgba(250, 204, 21, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(250, 204, 21, 0.05) 1px, transparent 1px); background-size: 40px 40px; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(234, 179, 8, 0.5); border-radius: 3px; }
+    </style>
+</head>
+<body class="text-white min-h-screen p-4 sm:p-8 relative">
+    
+    <div class="absolute inset-0 grid-bg opacity-50"></div>
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[60vh] bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full filter blur-[150px] opacity-10 animate-pulse"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto">
+        <header class="flex flex-col sm:flex-row justify-between items-center mb-10 pb-6 border-b border-gray-800">
+            <div class="flex items-center space-x-4 mb-4 sm:mb-0">
+                <i class="fas fa-user-shield text-4xl text-yellow-400"></i>
+                <div>
+                    <h1 class="text-3xl font-bold tracking-wide">管理控制中枢</h1>
+                    <p class="text-gray-400 text-sm">AI沉浸空间 | 后台管理</p>
+                </div>
+            </div>
+            <a href="/" class="text-gray-400 hover:text-white transition flex items-center space-x-2 text-sm">
+                <i class="fas fa-eye"></i><span>预览前台</span>
+            </a>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- 左侧：AI角色设定 -->
+            <div class="glassmorphism p-6 sm:p-8 rounded-3xl shadow-2xl shadow-yellow-900/10 order-2 lg:order-1">
+                <div class="flex items-center space-x-3 mb-6">
+                    <i class="fas fa-robot text-2xl text-yellow-400"></i>
+                    <h2 class="text-2xl font-bold">1. 设定默认AI角色</h2>
+                </div>
+                <p class="text-gray-400 text-sm mb-6 ml-1">配置用户登录后默认的AI形象与性格。用户使用卡密进入时将应用此配置。</p>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="text-sm font-medium text-gray-300 mb-2 block ml-1">AI 名称</label>
+                        <input id="default-name" value="热心助手" class="w-full bg-black/30 border border-gray-700 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-900 text-white px-4 py-3 rounded-xl outline-none transition">
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-300 mb-2 block ml-1">头像图片链接</label>
+                        <input id="default-avatar" value="https://placehold.co/100x100/3B82F6/white?text=AI" class="w-full bg-black/30 border border-gray-700 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-900 text-white px-4 py-3 rounded-xl outline-none transition">
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-300 mb-2 block ml-1">角色人设 (System Prompt)</label>
+                        <textarea id="default-prompt" rows="4" class="w-full bg-black/30 border border-gray-700 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-900 text-white px-4 py-3 rounded-xl outline-none transition resize-none">你是一个热心、专业的AI助手，请耐心回答用户的问题。</textarea>
+                    </div>
+                    
+                    <button onclick="saveDefaultConfig()" class="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-gray-900 font-bold py-3 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg shadow-yellow-900/20 flex items-center justify-center space-x-2 mt-4">
+                        <i class="fas fa-save"></i><span>保存默认配置</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右侧：卡密管理 -->
+            <div class="glassmorphism p-6 sm:p-8 rounded-3xl shadow-2xl shadow-yellow-900/10 order-1 lg:order-2">
+                <div class="flex items-center space-x-3 mb-6">
+                    <i class="fas fa-key text-2xl text-yellow-400"></i>
+                    <h2 class="text-2xl font-bold">2. 卡密生成与管理</h2>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-8">
+                    <select id="card-type" class="flex-1 bg-black/30 border border-gray-700 focus:border-yellow-500 text-white p-3 rounded-xl outline-none transition">
+                        <option value="day">天卡 (24小时)</option>
+                        <option value="week">周卡 (7天)</option>
+                        <option value="month">月卡 (30天)</option>
+                        <option value="season">季卡 (90天)</option>
+                        <option value="permanent">永久卡</option>
+                    </select>
+                    <button onclick="generateCard()" class="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-gray-900 font-bold px-8 py-3 rounded-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2 shadow-lg shadow-yellow-900/20">
+                        <i class="fas fa-plus-circle"></i><span>生成</span>
+                    </button>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold mb-4 flex items-center space-x-2"><i class="fas fa-list"></-i><span>有效卡密列表</span></h3>
+                    <div id="cards-list" class="space-y-3 max-h-[40vh] overflow-y-auto pr-2">
+                        <!-- 卡密列表将在这里渲染 -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const VERCEL_API_BASE = '/api'; 
+
+        async function saveDefaultConfig() {
+            const config = {
+                name: document.getElementById('default-name').value,
+                avatar: document.getElementById('default-avatar').value,
+                prompt: document.getElementById('default-prompt').value
+            };
+            localStorage.setItem('admin_default_config', JSON.stringify(config));
+            alert('默认配置已保存到本地！');
+        }
+
+        async function generateCard() {
+            const type = document.getElementById('card-type').value;
+            try {
+                const res = await fetch(`${VERCEL_API_BASE}/generate?action=create&type=${type}`);
+                const data = await res.json();
+                if (data.success) {
+                    renderCards(); 
+                } else {
+                    alert('生成失败: ' + data.message);
+                }
+            } catch (err) {
+                alert('网络错误，无法连接生成器');
+            }
+        }
+
+        async function renderCards() {
+            try {
+                const res = await fetch(`${VERCEL_API_BASE}/generate?action=list`);
+                const data = await res.json();
+                const listEl = document.getElementById('cards-list');
+                listEl.innerHTML = '';
+                
+                if (data.cards.length === 0) {
+                    listEl.innerHTML = `<p class="text-gray-500 text-center py-8">暂无有效卡密，点击上方按钮生成一个吧</p>`;
+                    return;
+                }
+
+                data.cards.reverse().forEach(card => {
+                    const expires = card.expiresAt ? new Date(card.expiresAt).toLocaleString() : '永久有效';
+                    const created = new Date(card.createdAt).toLocaleDateString();
+                    const typeMap = { day: '天卡', week: '周卡', month: '月卡', season: '季卡', permanent: '永久卡' };
+                    
+                    const div = document.createElement('div');
+                    div.className = 'flex flex-wrap items-center justify-between bg-black/20 p-4 rounded-xl border border-gray-800 hover:border-yellow-500/30 transition group';
+                    div.innerHTML = `
+                        <div class="flex-1 min-w-[200px]">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <span class="font-mono text-base sm:text-lg font-bold text-yellow-400 break-all">${card.key}</span>
+                                <span class="text-xs font-bold bg-yellow-400/10 text-yellow-400 px-2 py-1 rounded-full whitespace-nowrap">${typeMap[card.type] || card.type}</span>
+                            </div>
+                            <div class="text-xs text-gray-500 space-y-1">
+                                <p><i class="far fa-calendar-plus w-4 mr-1"></i> 创建于: ${created}</p>
+                                <p><i class="far fa-clock w-4 mr-1"></i> 过期时间: ${expires}</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 sm:mt-0 flex-shrink-0">
+                            <button onclick="copyToClipboard('${card.key}')" class="bg-gray-800 hover:bg-yellow-500 text-gray-400 hover:text-gray-900 px-4 py-2 rounded-lg transition-all duration-300 text-sm flex items-center space-x-2">
+                                <i class="fas fa-copy"></i><span>复制</span>
+                            </button>
+                        </div>
+                    `;
+                    listEl.appendChild(div);
+                });
+            } catch (err) {
+                console.error('加载卡密列表失败', err);
+                document.getElementById('cards-list').innerHTML = `<p class="text-red-500 text-center py-8">加载失败，请检查网络或刷新页面</p>`;
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板: ' + text);
+            });
+        }
+
+        window.onload = () => {
+            const savedConfig = localStorage.getItem('admin_default_config');
+            if (savedConfig) {
+                const config = JSON.parse(savedConfig);
+                document.getElementById('default-name').value = config.name;
+                document.getElementById('default-avatar').value = config.avatar;
+                document.getElementById('default-prompt').value = config.prompt;
+            }
+            renderCards();
+        };
+    </script>
+</body>
+</html>
